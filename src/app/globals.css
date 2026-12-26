@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Google Sans Flex Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Google Sans Code Variable", ui-monospace, monospace;
+
+  --color-ink: #14201c;
+  --color-muted: #4d5c56;
+
+  /* surfaces do the work of borders: page, sheet, card, field */
+  --color-canvas: #e4efe9;
+  --color-surface: #ffffff;
+  --color-tone: #eef5f1;
+  --color-field: #e0ebe5;
+
+  --color-accent: #0a6c51;
+  --color-accent-strong: #06503c;
+  --color-accent-soft: #c4ecd9;
+  --color-signal: #b4f461;
+  --color-night: #08261d;
+  --color-sun: #ffc21c;
+  --color-coral: #ff6a48;
+  --color-cobalt: #2f56e0;
+  --color-violet: #9b7bff;
+  /* reserved for cited evidence, so a highlight always means "this is where it came from" */
+  --color-mark: #ffd84d;
+  --color-danger: #a8232c;
+  --color-danger-soft: #fbe6e7;
+  --color-warn: #7a4b00;
+  --color-warn-soft: #fdedc8;
+
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+}
+
+:root {
+  /* the hero art: shaded out of the dark panel, then dissolved into the page */
+  --fade-right: linear-gradient(to right, rgb(0 0 0 / 1) 0%, rgb(0 0 0 / 1) 46%, rgb(0 0 0 / 0.94) 56%, rgb(0 0 0 / 0.8) 65%, rgb(0 0 0 / 0.6) 74%, rgb(0 0 0 / 0.38) 82%, rgb(0 0 0 / 0.19) 89%, rgb(0 0 0 / 0.06) 95%, rgb(0 0 0 / 0) 99%);
+  --fade-down: linear-gradient(to bottom, rgb(0 0 0 / 1) 0%, rgb(0 0 0 / 1) 46%, rgb(0 0 0 / 0.94) 56%, rgb(0 0 0 / 0.8) 65%, rgb(0 0 0 / 0.6) 74%, rgb(0 0 0 / 0.38) 82%, rgb(0 0 0 / 0.19) 89%, rgb(0 0 0 / 0.06) 95%, rgb(0 0 0 / 0) 99%);
+  --shade-left: linear-gradient(to right, rgb(8 38 29 / 1) 0%, rgb(8 38 29 / 0.9) 7%, rgb(8 38 29 / 0.68) 15%, rgb(8 38 29 / 0.42) 23%, rgb(8 38 29 / 0.2) 31%, rgb(8 38 29 / 0.06) 39%, rgb(8 38 29 / 0) 46%);
+  --shade-top: linear-gradient(to bottom, rgb(8 38 29 / 1) 0%, rgb(8 38 29 / 0.9) 7%, rgb(8 38 29 / 0.68) 15%, rgb(8 38 29 / 0.42) 23%, rgb(8 38 29 / 0.2) 31%, rgb(8 38 29 / 0.06) 39%, rgb(8 38 29 / 0) 46%);
+}
+
+@layer base {
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  h1,
+  h2 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * Motion. All of it is opt-in for people who have not asked for less, and uses
+ * `backwards` fill so hover effects still work once an entrance has finished.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  /* children arrive one after another */
+  .stagger > * {
+    animation: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  .stagger > :nth-child(2) { animation-delay: 0.08s; }
+  .stagger > :nth-child(3) { animation-delay: 0.16s; }
+  .stagger > :nth-child(4) { animation-delay: 0.24s; }
+  .stagger > :nth-child(5) { animation-delay: 0.32s; }
+  .stagger > :nth-child(n + 6) { animation-delay: 0.4s; }
+
+
+  /* every list row, form field, message and panel arrives rather than appears */
+  main:not(.story) ul > li,
+  main:not(.story) ol > li,
+  nav a,
+  form > *,
+  fieldset > *,
+  #nav > *,
+  header > * {
+    animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  main:not(.story) li:nth-child(2), nav a:nth-child(2), form > :nth-child(2), fieldset > :nth-child(3), #nav > :nth-child(2) { animation-delay: 0.07s; }
+  main:not(.story) li:nth-child(3), nav a:nth-child(3), form > :nth-child(3), fieldset > :nth-child(4), #nav > :nth-child(3) { animation-delay: 0.14s; }
+  main:not(.story) li:nth-child(4), nav a:nth-child(4), form > :nth-child(4), fieldset > :nth-child(5), #nav > :nth-child(4) { animation-delay: 0.21s; }
+  main:not(.story) li:nth-child(n + 5), nav a:nth-child(n + 5), form > :nth-child(n + 5), fieldset > :nth-child(n + 6) { animation-delay: 0.28s; }
+
+  dialog[open],
+  details[open] > p,
+  [role="alert"] {
+    animation: rise 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+
+  /* icons answer the pointer */
+  :is(a, button, summary, label):hover > svg,
+  li:hover > svg,
+  li:hover > span > svg {
+    animation: wiggle 0.55s ease-in-out;
+  }
+  input,
+  select,
+  textarea,
+  summary,
+  nav a {
+    transition: background-color 0.2s, color 0.2s, outline-color 0.2s, translate 0.2s;
+  }
+  nav a:hover {
+    translate: 0 -2px;
+  }
+  #nav nav a:hover {
+    translate: 4px 0;
+  }
+  .bob svg {
+    animation: bob 2.4s ease-in-out infinite alternate;
+  }
+
+
+  .art-tile {
+    animation: assemble 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .art-turn {
+    animation: turn 12s cubic-bezier(0.7, 0, 0.2, 1) infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .art-drift {
+    animation: drift 9s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes rise {
+  from { opacity: 0; translate: 0 22px; }
+}
+@keyframes grow {
+  from { opacity: 0; scale: 0.86; }
+}
+@keyframes wiggle {
+  30% { rotate: -12deg; scale: 1.18; }
+  65% { rotate: 9deg; }
+}
+@keyframes bob {
+  to { translate: 0 -5px; }
+}
+@keyframes assemble {
+  from { opacity: 0; scale: 0.4; }
+}
+@keyframes turn {
+  0%, 18% { rotate: 0deg; }
+  25%, 43% { rotate: 90deg; }
+  50%, 68% { rotate: 180deg; }
+  75%, 93% { rotate: 270deg; }
+  100% { rotate: 360deg; }
+}
+@keyframes drift {
+  to { translate: 0 -28px; }
+}
+
+/* the wave replaces the page scrollbar; small scrolling boxes get a slim one in the same green */
+html.wavy {
+  scrollbar-width: none;
+}
+html.wavy::-webkit-scrollbar {
+  display: none;
+}
+body * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-accent) transparent;
+}

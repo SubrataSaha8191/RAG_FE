@@ -1,6 +1,6 @@
 "use client";
 
-import { BooksIcon, ChatCircleTextIcon, SlidersHorizontalIcon } from "@phosphor-icons/react";
+import { BooksIcon, ChatCircleTextIcon, QuestionIcon, SlidersHorizontalIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { PixelAvatar } from "@/components/pixel";
@@ -13,6 +13,7 @@ import { useResource } from "@/lib/use-resource";
 const TABS = [
   ["knowledge", "Knowledge", BooksIcon],
   ["chat", "Test chat", ChatCircleTextIcon],
+  ["unanswered", "Unanswered", QuestionIcon],
   ["settings", "Settings", SlidersHorizontalIcon],
 ] as const;
 
@@ -32,7 +33,7 @@ export default function AssistantLayout({ children }: { children: React.ReactNod
         description={data.mode === "AGENTIC_RAG" ? "Answers and takes actions" : "Answers questions"}
         back={{ href: `/w/${workspace.id}`, label: "Assistants" }}
       />
-      <nav aria-label="Assistant" className="mb-6 grid grid-cols-3 gap-1 rounded-xl bg-tone p-1 sm:inline-grid">
+      <nav aria-label="Assistant" className="mb-6 grid grid-cols-4 gap-1 rounded-xl bg-tone p-1 sm:inline-grid">
         {TABS.map(([slug, label, Glyph]) => {
           const active = path.startsWith(`${root}/${slug}`);
           return (
@@ -40,7 +41,7 @@ export default function AssistantLayout({ children }: { children: React.ReactNod
               key={slug}
               href={`${root}/${slug}`}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-11 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 py-2 text-sm sm:flex-row sm:gap-2 sm:px-6 ${
+              className={`flex min-h-11 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-lg px-1 py-2 text-xs sm:text-sm sm:flex-row sm:gap-2 sm:px-6 ${
                 active ? "bg-accent-soft font-medium text-accent-strong" : "text-muted hover:bg-field hover:text-ink"
               }`}
             >

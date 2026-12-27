@@ -20,6 +20,15 @@ export type Source = {
   upload?: { url: string; method: string; headers: Record<string, string> };
 };
 
+export type QuestionStatus = "OPEN" | "RESOLVED" | "DISMISSED";
+export type Question = {
+  id: string;
+  question: string;
+  occurrences: number;
+  status: QuestionStatus;
+  lastSeenAt: string;
+};
+
 export type Citation = {
   index: number;
   title?: string | null;

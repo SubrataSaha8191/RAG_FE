@@ -61,10 +61,18 @@ function Progress({
   );
 }
 
-/** Choose a kind of content, provide it, then watch it being processed. */
-export function AddSource({ base, done }: { base: string; done: (source: Source) => React.ReactNode }) {
-  const [step, setStep] = useState<"type" | "details">("type");
-  const [type, setType] = useState<SourceType>("file");
+/** Choose a kind of content, provide it, then watch it being processed. With a title, it starts at pasted text. */
+export function AddSource({
+  base,
+  title,
+  done,
+}: {
+  base: string;
+  title?: string;
+  done: (source: Source) => React.ReactNode;
+}) {
+  const [step, setStep] = useState<"type" | "details">(title ? "details" : "type");
+  const [type, setType] = useState<SourceType>(title ? "raw_text" : "file");
   const [added, setAdded] = useState<Source | null>(null);
   const { busy, error, fields, submit } = useSubmit();
 
@@ -128,7 +136,7 @@ export function AddSource({ base, done }: { base: string; done: (source: Source)
         ) : null}
         {step === "details" && type === "raw_text" ? (
           <>
-            <Input label="Title" icon={TextTIcon} name="name" required maxLength={300} error={fields.name} hint="Shown as the source of an answer." />
+            <Input label="Title" icon={TextTIcon} name="name" required maxLength={300} defaultValue={title?.slice(0, 300)} error={fields.name} hint="Shown as the source of an answer." />
             <Textarea label="Text" name="text" required maxLength={500000} error={fields.text} />
           </>
         ) : null}

@@ -3,28 +3,47 @@
 import {
   ArrowsClockwiseIcon,
   BooksIcon,
-  CheckSquareIcon,
-  GearSixIcon,
   PlusIcon,
-  StackIcon,
-  WarningOctagonIcon,
 } from "@phosphor-icons/react";
+import Link from "next/link";
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm";
 import { Empty, LoadError, Loading, Notice, StatusBadge } from "@/components/ui/feedback";
-import { card, Stats } from "@/components/ui/page";
+import { card, Card, split } from "@/components/ui/page";
 import { Pager } from "@/components/ui/pager";
 import { can } from "@/lib/access";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { useAssistant, useWorkspace } from "@/lib/scope";
-import { isWorking, typeIcon, typeTone, typeTitle } from "@/lib/sources";
+import { isWorking, SOURCE_TYPES, typeIcon, typeTone, typeTitle } from "@/lib/sources";
 import type { Page, Source } from "@/lib/types";
 import { useResource } from "@/lib/use-resource";
 import { useSubmit } from "@/lib/use-submit";
 
 const anyWorking = (page: Page<Source>) => page.items.some(isWorking);
+
+/** Starts adding content with the kind already chosen. */
+function AddByType({ root }: { root: string }) {
+  return (
+    <aside className={`${card} p-3`}>
+      <h2 className="px-2 pb-2 font-semibold">Add by type</h2>
+      <ul className="grid gap-1">
+        {SOURCE_TYPES.map((t) => (
+          <li key={t.type}>
+            <Link href={`${root}/knowledge/add?type=${t.type}`} className="group flex items-center gap-3 rounded-md bg-surface p-2 hover:bg-field">
+              <span className={`grid size-9 shrink-0 place-items-center rounded-md ${typeTone(t.type)}`}>
+                <t.icon aria-hidden weight="duotone" className="size-5" />
+              </span>
+              <span className="min-w-0 flex-1 text-sm font-medium">{t.title}</span>
+              <PlusIcon aria-hidden weight="bold" className="size-4 text-muted group-hover:text-accent" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  );
+}
 
 export default function Knowledge() {
   const workspace = useWorkspace();
@@ -34,9 +53,12 @@ export default function Knowledge() {
   const { data, error, reload } = useResource<Page<Source>>(`${base}?page=${page}`, anyWorking);
   const action = useSubmit();
   const manage = can.manageContent(workspace.role);
+  const root = `/w/${workspace.id}/a/${assistant.id}`;
+  const canAdd = manage && assistant.status === "ACTIVE";
+  const side = canAdd ? <AddByType root={root} /> : null;
   const add =
-    manage && assistant.status === "ACTIVE" ? (
-      <ButtonLink href={`/w/${workspace.id}/a/${assistant.id}/knowledge/add`}>
+    canAdd ? (
+      <ButtonLink href={`${root}/knowledge/add`}>
         <PlusIcon aria-hidden weight="bold" className="size-4" />
         Add content
       </ButtonLink>
@@ -45,30 +67,32 @@ export default function Knowledge() {
   if (!data) return error ? <LoadError error={error} onRetry={reload} /> : <Loading />;
   if (!data.items.length) {
     return (
-      <Empty icon={BooksIcon} title="Nothing to answer from yet" action={add}>
-        Upload a file, paste text or point to a web page.
-      </Empty>
+      <div className={split}>
+        <Empty icon={BooksIcon} title="Nothing to answer from yet" action={add}>
+          Upload a file, paste text or point to a web page.
+        </Empty>
+        {side}
+      </div>
     );
   }
-  // per-status figures are only shown when every source is on this page
-  const count = (...statuses: Source["status"][]) =>
-    (data.pagination?.totalPages ?? 1) === 1 ? data.items.filter((s) => statuses.includes(s.status)).length : "—";
+  const total = data.pagination?.total ?? data.items.length;
+  // the breakdown is only known when every source is on this page
+  const states = (data.pagination?.totalPages ?? 1) === 1
+    ? ([["ready", ["READY"]], ["processing", ["QUEUED", "PROCESSING"]], ["failed", ["FAILED"]]] as const)
+        .map(([word, list]) => [word, data.items.filter((s) => (list as readonly string[]).includes(s.status)).length] as const)
+        .filter(([, n]) => n)
+        .map(([word, n]) => `${n} ${word}`)
+    : [];
+  const summary = `${total} ${total === 1 ? "source" : "sources"}${states.length ? `: ${states.join(", ")}` : ""}`;
 
   return (
-    <div className="grid gap-4">
-      <Stats
-        items={[
-          { label: "Sources", value: data.pagination?.total ?? data.items.length, icon: StackIcon },
-          { label: "Ready", value: count("READY"), icon: CheckSquareIcon },
-          { label: "Processing", value: count("QUEUED", "PROCESSING"), icon: GearSixIcon },
-          { label: "Failed", value: count("FAILED"), icon: WarningOctagonIcon },
-        ]}
-      />
-      <div className="flex justify-end">{add}</div>
+    <div className="grid gap-5">
+      <div className={split}>
+      <Card icon={BooksIcon} title="Your content" description={summary} action={add}>
       {error ? <LoadError error={error} onRetry={reload} /> : null}
       {action.error ? <Notice>{action.error}</Notice> : null}
-      <div className={`${card} p-2`}>
-        <div aria-hidden className="hidden grid-cols-[1fr_9rem_13rem] gap-x-4 px-3 py-2 text-sm text-muted sm:grid">
+      <div>
+        <div aria-hidden className="hidden grid-cols-[1fr_9rem_13rem] gap-x-4 px-3 pb-2 text-sm text-muted sm:grid">
           <span>Source</span>
           <span>Status</span>
           <span className="text-right">{manage ? "Actions" : ""}</span>
@@ -77,9 +101,9 @@ export default function Knowledge() {
         {data.items.map((s) => {
           const Icon = typeIcon(s.type);
           return (
-          <li key={s.id} className="rounded-xl bg-surface grid gap-x-4 gap-y-3 p-4 sm:grid-cols-[1fr_9rem_13rem] sm:items-center sm:px-3">
+          <li key={s.id} className="rounded-md bg-surface grid gap-x-4 gap-y-3 p-4 sm:grid-cols-[1fr_9rem_13rem] sm:items-center sm:px-3">
             <div className="flex min-w-0 items-start gap-3.5">
-              <span className={`grid size-11 shrink-0 place-items-center rounded-lg ${typeTone(s.type)}`}>
+              <span className={`grid size-11 shrink-0 place-items-center rounded-md ${typeTone(s.type)}`}>
                 <Icon aria-hidden weight="duotone" className="size-6" />
               </span>
               <div className="min-w-0">
@@ -130,6 +154,9 @@ export default function Knowledge() {
         </ul>
       </div>
       <Pager page={data.pagination} onPage={setPage} />
+      </Card>
+      {side}
+      </div>
     </div>
   );
 }

@@ -2,9 +2,10 @@
 
 import { CheckIcon, EyeIcon, EyeSlashIcon, type Icon } from "@phosphor-icons/react";
 import { useId, useState } from "react";
+import { Dropdown } from "./dropdown";
 
 const control =
-  "w-full rounded-lg bg-field text-base text-ink placeholder:text-muted/70 focus:bg-surface focus:outline-2 focus:outline-accent aria-invalid:bg-danger-soft sm:text-sm";
+  "w-full rounded-md bg-field text-base text-ink placeholder:text-muted/70 focus:bg-surface focus:outline-2 focus:outline-accent aria-invalid:bg-danger-soft sm:text-sm";
 
 type Shared = { label: string; hint?: string; error?: string };
 
@@ -70,7 +71,7 @@ export function Input({
               onClick={() => setShown(!shown)}
               aria-label={shown ? "Hide password" : "Show password"}
               aria-controls={id}
-              className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-lg text-muted hover:text-ink"
+              className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-md text-muted hover:text-ink"
             >
               <Eye aria-hidden weight="duotone" className="size-5" />
             </button>
@@ -94,15 +95,12 @@ export function Select({
   label,
   hint,
   error,
-  icon,
   ...props
-}: Shared & { icon?: Icon } & React.ComponentProps<"select">) {
+}: Shared & Omit<React.ComponentProps<typeof Dropdown>, "id" | "aria-describedby">) {
   const id = useId();
   return (
     <Wrapper id={id} label={label} hint={hint} error={error}>
-      <Led icon={icon}>
-        <select {...props} {...described(id, hint, error)} className={`${control} min-h-11 pr-3 ${icon ? "pl-11" : "pl-3"}`} />
-      </Led>
+      <Dropdown {...props} id={id} aria-describedby={hint || error ? `${id}-note` : undefined} />
     </Wrapper>
   );
 }
@@ -115,9 +113,9 @@ export function Choice({
   ...props
 }: { title: string; detail: string; icon: Icon } & React.ComponentProps<"input">) {
   return (
-    <label className="group relative flex cursor-pointer items-start gap-4 rounded-xl bg-surface p-4 transition hover:bg-field has-checked:bg-accent-soft has-disabled:cursor-not-allowed has-disabled:hover:bg-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
+    <label className="group relative flex cursor-pointer items-start gap-4 rounded-md bg-surface p-4 transition hover:bg-field has-checked:bg-accent-soft has-disabled:cursor-not-allowed has-disabled:hover:bg-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
       <input type="radio" className="sr-only" {...props} />
-      <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-field text-accent group-has-checked:bg-accent group-has-checked:text-white group-has-disabled:text-muted">
+      <span className="grid size-12 shrink-0 place-items-center rounded-md bg-field text-accent group-has-checked:bg-accent group-has-checked:text-white group-has-disabled:text-muted">
         <Icon aria-hidden weight="duotone" className="size-6" />
       </span>
       <span className="min-w-0 flex-1 pr-5">

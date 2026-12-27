@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/feedback";
 import { Input, Select } from "@/components/ui/field";
-import { Panel, PanelFooter, Section } from "@/components/ui/page";
+import { Card, PanelFooter, split } from "@/components/ui/page";
 import { can } from "@/lib/access";
 import { api } from "@/lib/api";
 import { useAssistant, useWorkspace } from "@/lib/scope";
@@ -22,9 +22,8 @@ export default function AssistantSettings() {
   if (!can.manageContent(workspace.role)) return <Notice tone="info">Your role cannot change this assistant.</Notice>;
 
   return (
-    <div>
-      <Section icon={IdentificationCardIcon} title="Identity and abilities" description="What it is called and what it may do.">
-      <Panel>
+    <div className={split}>
+      <Card icon={IdentificationCardIcon} title="Identity and abilities" description="What it is called and what it may do.">
         <form
           className="grid gap-5"
           onChange={() => setSaved(false)}
@@ -40,19 +39,19 @@ export default function AssistantSettings() {
         >
           {save.error ? <Notice>{save.error}</Notice> : null}
           {saved ? <Notice tone="info">Saved.</Notice> : null}
-          <Input label="Assistant name" icon={RobotIcon} name="name" defaultValue={assistant.name} required maxLength={100} error={save.fields.name} />
+          <Input label="Assistant name" icon={RobotIcon} name="name" placeholder="Support" defaultValue={assistant.name} required maxLength={100} error={save.fields.name} />
           <Select
             label="What it can do"
             icon={LightningIcon}
             name="mode"
             defaultValue={assistant.mode}
+            onChange={() => setSaved(false)}
             hint={workspace.serviceMode === "AGENTIC_RAG" ? undefined : "Actions are not switched on for this workspace yet."}
-          >
-            <option value="RAG_ONLY">Answer questions</option>
-            <option value="AGENTIC_RAG" disabled={workspace.serviceMode !== "AGENTIC_RAG"}>
-              Answer and take actions
-            </option>
-          </Select>
+            options={[
+              { value: "RAG_ONLY", label: "Answer questions" },
+              { value: "AGENTIC_RAG", label: "Answer and take actions", disabled: workspace.serviceMode !== "AGENTIC_RAG" },
+            ]}
+          />
           <PanelFooter className="justify-end">
             <Button type="submit" busy={save.busy}>
               <FloppyDiskIcon aria-hidden weight="duotone" className="size-4" />
@@ -60,16 +59,11 @@ export default function AssistantSettings() {
             </Button>
           </PanelFooter>
         </form>
-      </Panel>
-      </Section>
-      <Section icon={PowerIcon} title="Availability" description="Pause the assistant without losing anything.">
-      <Panel className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="font-semibold">{on ? "Switched on" : "Switched off"}</h2>
-          <p className="text-sm text-muted">
-            {on ? "Switching it off stops questions and new content. Nothing is deleted." : "Switch it on to use it again."}
-          </p>
-        </div>
+      </Card>
+      <Card icon={PowerIcon} title={on ? "Switched on" : "Switched off"}>
+        <p className="text-sm text-muted">
+          {on ? "Switching it off stops questions and new content. Nothing is deleted." : "Switch it on to use it again."}
+        </p>
         <Button
           variant={on ? "secondary" : "primary"}
           busy={toggle.busy}
@@ -84,8 +78,7 @@ export default function AssistantSettings() {
           {on ? "Switch off" : "Switch on"}
         </Button>
         {toggle.error ? <Notice>{toggle.error}</Notice> : null}
-      </Panel>
-      </Section>
+      </Card>
     </div>
   );
 }

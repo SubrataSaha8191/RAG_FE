@@ -3,7 +3,7 @@ import type { Icon } from "@phosphor-icons/react";
 import Link from "next/link";
 
 /** A tonal block: surfaces separate things here, not borders. */
-export const card = "rounded-2xl bg-tone";
+export const card = "rounded-lg bg-tone";
 
 export function PageHeader({
   title,
@@ -32,7 +32,7 @@ export function PageHeader({
         <div className="flex min-w-0 items-center gap-4">
           {media ??
             (Glyph ? (
-              <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-night text-signal">
+              <span className="grid size-14 shrink-0 place-items-center rounded-md bg-night text-signal">
                 <Glyph aria-hidden weight="duotone" className="size-7" />
               </span>
             ) : null)}
@@ -62,47 +62,40 @@ export function PanelFooter({ children, className = "justify-between" }: { child
   );
 }
 
-/** Settings layout: what the section is on the left, its controls on the right. */
-export function Section({
+/** Every dashboard page with something beside its main content uses these two columns. */
+export const split = "grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]";
+
+/** A panel that says what it is, inside itself. */
+export function Card({
   title,
   description,
   icon: Glyph,
+  action,
   children,
+  className = "",
 }: {
   title: string;
-  description: string;
+  description?: string;
   icon: Icon;
+  action?: React.ReactNode;
   children: React.ReactNode;
+  className?: string;
 }) {
   return (
-    <div className="grid gap-4 py-4 first:pt-0 lg:grid-cols-[16rem_minmax(0,36rem)] lg:gap-10">
-      <div>
-        <h2 className="flex items-center gap-2 text-base font-semibold">
-          <Glyph aria-hidden weight="duotone" className="size-5 text-accent" />
-          {title}
-        </h2>
-        <p className="mt-1 text-sm text-muted">{description}</p>
-      </div>
-      <div>{children}</div>
-    </div>
-  );
-}
-
-/** A band of real figures. */
-const STAT_TONES = ["bg-night text-white", "bg-signal text-night", "bg-sun text-night", "bg-cobalt text-white"];
-
-export function Stats({ items }: { items: { label: string; value: React.ReactNode; icon: Icon }[] }) {
-  return (
-    <dl className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {items.map(({ label, value, icon: Glyph }, i) => (
-        <div key={label} className={`flex items-start justify-between gap-3 rounded-2xl p-4 ${STAT_TONES[i % 4]}`}>
+    <section className={`${card} flex min-w-0 flex-col gap-5 p-5 sm:p-6 ${className}`}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <span className="grid size-11 shrink-0 place-items-center rounded-md bg-night text-signal">
+            <Glyph aria-hidden weight="duotone" className="size-6" />
+          </span>
           <div className="min-w-0">
-            <dt className="text-sm">{label}</dt>
-            <dd className="mt-1 truncate text-2xl font-semibold sm:text-3xl">{value}</dd>
+            <h2 className="text-lg font-semibold">{title}</h2>
+            {description ? <p className="text-sm text-muted">{description}</p> : null}
           </div>
-          <Glyph aria-hidden weight="duotone" className="size-7 shrink-0" />
         </div>
-      ))}
-    </dl>
+        {action}
+      </div>
+      {children}
+    </section>
   );
 }

@@ -34,8 +34,8 @@ export function Story() {
           </ol>
         </div>
 
-        <div data-stage className="rounded-2xl bg-night p-5 sm:p-8">
-          <p data-question className="ml-auto w-fit rounded-xl bg-signal px-4 py-2.5 text-sm font-medium text-night">
+        <div data-stage className="rounded-lg bg-night p-5 sm:p-8">
+          <p data-question className="ml-auto w-fit rounded-md bg-signal px-4 py-2.5 text-sm font-medium text-night">
             Can I send something back?
           </p>
           <p className="mb-4 mt-4 flex items-center gap-2 text-sm text-white/65">
@@ -48,13 +48,13 @@ export function Story() {
                 key={text}
                 data-passage
                 data-match={i === MATCH ? "" : undefined}
-                className={`rounded-xl px-4 py-3 text-sm ${i === MATCH ? "bg-mark text-ink" : "bg-surface text-ink"}`}
+                className={`rounded-md px-4 py-3 text-sm ${i === MATCH ? "bg-mark text-ink" : "bg-surface text-ink"}`}
               >
                 {text}
               </li>
             ))}
           </ul>
-          <div data-answer className="mt-5 rounded-xl bg-accent p-4 text-white">
+          <div data-answer className="mt-5 rounded-md bg-accent p-4 text-white">
             <p>
               Yes. Unused items can be returned within 45 days.
               <sup className="ml-1 rounded-sm bg-mark px-1 font-mono text-xs font-semibold text-ink">1</sup>

@@ -40,18 +40,18 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     <div className="relative grid min-h-dvh bg-night">
       <Art animated seed="ragbot-signin" cols={12} rows={8} className="fixed inset-0 size-full" />
       <main className="relative flex items-center justify-center p-4 sm:p-8">
-        <div className="rise grid w-full max-w-md overflow-hidden rounded-2xl bg-surface lg:max-w-5xl lg:grid-cols-[1fr_1.05fr]">
-          <aside className="hidden flex-col justify-between gap-12 bg-night p-12 text-white lg:flex">
+        <div className="rise grid w-full max-w-md overflow-hidden rounded-lg bg-surface lg:min-h-[calc(100dvh-8rem)] lg:max-w-[84rem] lg:grid-cols-2">
+          <aside className="hidden flex-col justify-between gap-12 bg-night p-12 text-white lg:flex xl:p-16">
             <Link href="/" aria-label="RAGBOT home" className="w-fit">
               <Brand />
             </Link>
-            <p className="text-4xl font-semibold leading-[1.1] tracking-[-0.025em]">
+            <p className="text-4xl font-semibold leading-[1.1] tracking-[-0.025em] xl:text-5xl">
               Answers that show <span className="text-signal">where they came from.</span>
             </p>
             <ul className="stagger grid gap-4">
               {POINTS.map(([Glyph, text]) => (
                 <li key={text} className="flex items-center gap-4 text-sm">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/10 text-signal">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-md bg-white/10 text-signal">
                     <Glyph aria-hidden weight="duotone" className="size-6" />
                   </span>
                   {text}
@@ -60,7 +60,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             </ul>
           </aside>
           <form
-            className="grid content-center gap-6 p-7 sm:p-12 lg:min-h-[40rem]"
+            className="mx-auto grid w-full max-w-lg content-center gap-6 p-7 sm:p-12"
             onSubmit={(e) => {
               e.preventDefault();
               const body = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
@@ -78,13 +78,14 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           </div>
           {error ? <Notice>{error}</Notice> : null}
           {register ? (
-            <Input label="Your name" name="name" icon={UserIcon} className="min-h-13" autoComplete="name" required maxLength={100} error={fields.name} />
+            <Input label="Your name" name="name" placeholder="Priya Sharma" icon={UserIcon} className="min-h-13" autoComplete="name" required maxLength={100} error={fields.name} />
           ) : null}
-          <Input label="Email" name="email" type="email" icon={EnvelopeSimpleIcon} className="min-h-13" autoComplete="email" required error={fields.email} />
+          <Input label="Email" name="email" placeholder="you@company.com" type="email" icon={EnvelopeSimpleIcon} className="min-h-13" autoComplete="email" required error={fields.email} />
           <Input
             label="Password"
             name="password"
             type="password"
+            placeholder={register ? "Choose a password" : "Your password"}
             icon={LockKeyIcon}
             className="min-h-13"
             autoComplete={register ? "new-password" : "current-password"}

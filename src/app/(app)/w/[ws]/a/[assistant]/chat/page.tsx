@@ -1,11 +1,10 @@
 "use client";
 
-import { ChatsIcon, ChatTeardropTextIcon, PlusIcon } from "@phosphor-icons/react";
+import { ChatsIcon, PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Chat } from "@/components/chat";
-import { Button } from "@/components/ui/button";
+import { ConversationItem } from "@/components/conversation-item";
 import { LoadError, Loading, Notice } from "@/components/ui/feedback";
-import { formatDate } from "@/lib/format";
 import { useAssistant, useWorkspace } from "@/lib/scope";
 import { useSession } from "@/lib/session";
 import type { Conversation, Message, Page } from "@/lib/types";
@@ -13,17 +12,19 @@ import { useResource } from "@/lib/use-resource";
 
 type Detail = Conversation & { messages: Message[] };
 
-function Saved({ base, id }: { base: string; id: string }) {
+function Saved({ base, id, gapHref }: { base: string; id: string; gapHref: string }) {
   const { user } = useSession();
   const { data, error, reload } = useResource<Detail>(`${base}/${id}/messages`);
   if (!data) return error ? <LoadError error={error} onRetry={reload} /> : <Loading />;
-  return <Chat base={base} conversationId={id} initial={data.messages} readOnly={data.userId !== user?.id} />;
+  return <Chat base={base} conversationId={id} initial={data.messages} readOnly={data.userId !== user?.id} gapHref={gapHref} />;
 }
 
 export default function TestChat() {
   const workspace = useWorkspace();
   const { assistant } = useAssistant();
+  const { user } = useSession();
   const base = `/workspaces/${workspace.id}/assistants/${assistant.id}/conversations`;
+  const gapHref = `/w/${workspace.id}/a/${assistant.id}/unanswered`;
   const list = useResource<Page<Conversation>>(`${base}?limit=50`);
   // `opened` changes only on a user's choice, so a new chat is not remounted when its first answer gets an id
   const [opened, setOpened] = useState<{ id?: string; key: number }>({ key: 0 });
@@ -35,47 +36,49 @@ export default function TestChat() {
 
   if (assistant.status !== "ACTIVE") return <Notice tone="info">Switch the assistant on to test it.</Notice>;
   return (
-    <div className="grid gap-3 md:grid-cols-[17rem_minmax(0,1fr)]">
-      <aside className="flex min-w-0 flex-col rounded-2xl bg-tone p-2">
-        <div className="flex items-center justify-between gap-2 p-1 pb-2">
-          <p className="flex items-center gap-2 text-sm font-medium">
-            <ChatsIcon aria-hidden weight="duotone" className="size-5 text-accent" />
-            Conversations
-          </p>
-          <Button variant="secondary" onClick={() => open()}>
-            <PlusIcon aria-hidden weight="bold" className="size-4" />
-            New chat
-          </Button>
-        </div>
+    // the whole window fills what is left of the screen
+    <div className="flex h-[calc(100dvh-17rem)] min-h-96 flex-col lg:h-[calc(100dvh-14.5rem)] overflow-hidden rounded-lg bg-surface shadow-[0_0_0_1px_rgb(8_38_29/0.12),0_12px_34px_-14px_rgb(8_38_29/0.28)] md:grid md:grid-cols-[18rem_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]">
+      <aside className="flex min-h-0 min-w-0 flex-col gap-3 bg-night p-3 text-white">
+        <button
+          type="button"
+          onClick={() => open()}
+          className="flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-signal text-sm font-semibold text-night transition hover:brightness-95"
+        >
+          <PlusIcon aria-hidden weight="bold" className="size-4" />
+          New chat
+        </button>
+        <p className="hidden items-center gap-2 px-1 text-xs text-white/70 md:flex">
+          <ChatsIcon aria-hidden weight="duotone" className="size-4" />
+          Conversations
+        </p>
         {list.error ? <LoadError error={list.error} onRetry={list.reload} /> : null}
-        <ul className="flex gap-1 overflow-x-auto md:max-h-[55dvh] md:flex-col md:overflow-y-auto">
+        {list.data?.items.length === 0 ? <p className="hidden px-1 text-sm text-white/60 md:block">Your test chats will be listed here.</p> : null}
+        <ul className="flex min-h-0 gap-1 overflow-x-auto md:flex-col md:overflow-y-auto">
           {list.data?.items.map((c) => (
-            <li key={c.id} className="shrink-0 md:shrink">
-              <button
-                type="button"
-                onClick={() => open(c.id)}
-                aria-current={c.id === current ? "true" : undefined}
-                className={`flex w-52 items-start gap-2.5 rounded-lg px-3 py-3 text-left text-sm md:w-full ${
-                  c.id === current ? "bg-accent-soft font-medium" : "hover:bg-field"
-                }`}
-              >
-                <ChatTeardropTextIcon aria-hidden weight="duotone" className="size-5 shrink-0 text-muted" />
-                <span className="min-w-0">
-                  <span className="block truncate">{c.title}</span>
-                  <span className="block font-mono text-xs font-normal text-muted">{formatDate(c.updatedAt)}</span>
-                </span>
-              </button>
-            </li>
+            <ConversationItem
+              key={c.id}
+              url={`${base}/${c.id}`}
+              conversation={c}
+              current={c.id === current}
+              own={c.userId === user?.id}
+              onOpen={() => open(c.id)}
+              onRenamed={list.reload}
+              onDeleted={() => {
+                if (c.id === current) open();
+                list.reload();
+              }}
+            />
           ))}
         </ul>
       </aside>
-      <div className="h-[65dvh] min-h-96 rounded-2xl bg-tone p-4">
+      <div className="min-h-0 min-w-0 flex-1 p-3 sm:p-4">
         {opened.id ? (
-          <Saved key={opened.key} base={base} id={opened.id} />
+          <Saved key={opened.key} base={base} id={opened.id} gapHref={gapHref} />
         ) : (
           <Chat
             key={opened.key}
             base={base}
+            gapHref={gapHref}
             onConversation={(id) => {
               setCurrent(id);
               list.reload();

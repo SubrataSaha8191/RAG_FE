@@ -12,6 +12,9 @@
   --color-surface: #ffffff;
   --color-tone: #eef5f1;
   --color-field: #e0ebe5;
+  /* reading surfaces: neutral, so long answers are easy on the eyes */
+  --color-paper: #f7f7f5;
+  --color-paper-deep: #ececea;
 
   --color-accent: #0a6c51;
   --color-accent-strong: #06503c;
@@ -47,6 +50,14 @@
   body {
     background: var(--color-canvas);
     color: var(--color-ink);
+  }
+  /* Tailwind leaves buttons with the arrow; anything that can be pressed gets the hand */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  input:is([type="submit"], [type="button"], [type="reset"], [type="file"]):not(:disabled),
+  input[type="file"]::file-selector-button {
+    cursor: pointer;
   }
   :focus-visible {
     outline: 2px solid var(--color-accent);
@@ -108,24 +119,12 @@
     animation: rise 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   }
 
-  /* icons answer the pointer */
-  :is(a, button, summary, label):hover > svg,
-  li:hover > svg,
-  li:hover > span > svg {
-    animation: wiggle 0.55s ease-in-out;
-  }
   input,
   select,
   textarea,
   summary,
   nav a {
-    transition: background-color 0.2s, color 0.2s, outline-color 0.2s, translate 0.2s;
-  }
-  nav a:hover {
-    translate: 0 -2px;
-  }
-  #nav nav a:hover {
-    translate: 4px 0;
+    transition: background-color 0.2s, color 0.2s, outline-color 0.2s, opacity 0.2s, height 0.35s, flex-grow 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .bob svg {
     animation: bob 2.4s ease-in-out infinite alternate;
@@ -153,10 +152,6 @@
 @keyframes grow {
   from { opacity: 0; scale: 0.86; }
 }
-@keyframes wiggle {
-  30% { rotate: -12deg; scale: 1.18; }
-  65% { rotate: 9deg; }
-}
 @keyframes bob {
   to { translate: 0 -5px; }
 }
@@ -181,7 +176,39 @@ html.wavy {
 html.wavy::-webkit-scrollbar {
   display: none;
 }
-body * {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-accent) transparent;
+body *::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+body *::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: transparent;
+}
+/* seen only while the box is being scrolled; the attribute is set by WaveScrollbar */
+body [data-scrolling]::-webkit-scrollbar-thumb {
+  background: rgb(10 108 81 / 0.35);
+}
+body *::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent);
+}
+/* setting these in Chrome would bring back its own bar, so only other browsers get them */
+@supports not selector(::-webkit-scrollbar) {
+  body * {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  body [data-scrolling] {
+    scrollbar-color: var(--color-accent) transparent;
+  }
+}
+
+/* dashboard and setup fit the window: everything is sized in rem, so a shorter screen scales it down together */
+@media (min-width: 64rem) and (max-height: 880px) {
+  html:has([data-fit]) { font-size: 15px; }
+}
+@media (min-width: 64rem) and (max-height: 760px) {
+  html:has([data-fit]) { font-size: 14px; }
+}
+@media (min-width: 64rem) and (max-height: 680px) {
+  html:has([data-fit]) { font-size: 13px; }
 }

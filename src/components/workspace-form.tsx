@@ -9,7 +9,13 @@ import { api } from "@/lib/api";
 import type { Workspace } from "@/lib/types";
 import { useSubmit } from "@/lib/use-submit";
 
-export function WorkspaceForm({ onCreated }: { onCreated: (w: Workspace) => void }) {
+export function WorkspaceForm({
+  onCreated,
+  onName,
+}: {
+  onCreated: (w: Workspace) => void;
+  onName?: (name: string) => void;
+}) {
   const { busy, error, fields, submit } = useSubmit();
   return (
     <form
@@ -25,6 +31,9 @@ export function WorkspaceForm({ onCreated }: { onCreated: (w: Workspace) => void
         label="Business or team name"
         icon={BuildingsIcon}
         name="name"
+        placeholder="Acme Traders"
+        autoFocus
+        onChange={(e) => onName?.(e.target.value)}
         required
         maxLength={100}
         error={fields.name}

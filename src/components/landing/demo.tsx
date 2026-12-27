@@ -40,7 +40,7 @@ export function Demo() {
             type="button"
             aria-pressed={i === at}
             onClick={() => setAt(i)}
-            className={`rounded-xl p-4 text-left text-sm font-medium transition ${
+            className={`rounded-md p-4 text-left text-sm font-medium transition ${
               i === at ? "bg-signal text-night" : "bg-white/10 text-white hover:bg-white/20"
             }`}
           >
@@ -49,17 +49,17 @@ export function Demo() {
         ))}
         <p className="px-1 pt-2 text-sm text-white/65">An example with sample content.</p>
       </div>
-      <div className="min-h-80 rounded-2xl bg-surface p-5 text-ink sm:p-8" aria-live="polite">
+      <div className="min-h-80 rounded-lg bg-surface p-5 text-ink sm:p-8" aria-live="polite">
         {/* re-keyed so each pick plays in */}
         <div key={at} className="stagger">
-        <p className="ml-auto w-fit max-w-[85%] rounded-xl bg-accent px-4 py-2.5 text-white">{question}</p>
+        <p className="ml-auto w-fit max-w-[85%] rounded-md bg-accent px-4 py-2.5 text-white">{question}</p>
         {source ? (
           <>
             <p className="mt-6 text-lg">
               {answer}
               <sup className="ml-1 rounded-sm bg-mark px-1 font-mono text-xs font-semibold">1</sup>
             </p>
-            <div className="mt-6 rounded-xl bg-tone p-4">
+            <div className="mt-6 rounded-md bg-tone p-4">
               <p className="flex items-center gap-2 text-sm font-medium">
                 <CheckSquareIcon aria-hidden weight="duotone" className="size-5 text-accent" />
                 {source.title}
@@ -72,7 +72,7 @@ export function Demo() {
             </div>
           </>
         ) : (
-          <div className="mt-6 rounded-xl bg-warn-soft p-4">
+          <div className="mt-6 rounded-md bg-warn-soft p-4">
             <p className="flex items-center gap-2 text-sm font-medium text-warn">
               <QuestionIcon aria-hidden weight="duotone" className="size-5" />
               Not covered by your content

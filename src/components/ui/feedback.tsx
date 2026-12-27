@@ -21,7 +21,7 @@ export function Notice({ tone = "danger", children }: { tone?: "danger" | "warn"
     info: ["bg-accent-soft text-accent-strong", InfoIcon] as const,
   }[tone];
   return (
-    <div role={tone === "danger" ? "alert" : "status"} className={`flex items-start gap-3 rounded-xl px-4 py-3 text-sm ${style}`}>
+    <div role={tone === "danger" ? "alert" : "status"} className={`flex items-start gap-3 rounded-md px-4 py-3 text-sm ${style}`}>
       <Glyph aria-hidden weight="duotone" className="size-5 shrink-0" />
       <div className="min-w-0 flex-1">{children}</div>
     </div>
@@ -43,7 +43,7 @@ export function LoadError({ error, onRetry }: { error: ApiError; onRetry: () => 
 
 export function Loading({ label = "Loading" }: { label?: string }) {
   return (
-    <div role="status" className="flex items-center gap-3 rounded-xl bg-tone p-5 text-sm text-muted">
+    <div role="status" className="flex items-center gap-3 rounded-md bg-tone p-5 text-sm text-muted">
       <CircleNotchIcon aria-hidden weight="bold" className="size-5 animate-spin text-accent" />
       {label}
     </div>
@@ -62,8 +62,8 @@ export function Empty({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl bg-tone px-6 py-16 text-center">
-      <span className="bob mx-auto grid size-16 place-items-center rounded-xl bg-night text-signal">
+    <div className="rounded-lg bg-tone px-6 py-16 text-center">
+      <span className="bob mx-auto grid size-16 place-items-center rounded-md bg-night text-signal">
         <Glyph aria-hidden weight="duotone" className="size-8" />
       </span>
       <h2 className="mt-5 text-xl font-semibold">{title}</h2>

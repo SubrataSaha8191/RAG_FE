@@ -22,7 +22,7 @@ import { useSubmit } from "@/lib/use-submit";
 
 function SourceIcon({ type }: { type: SourceType }) {
   return (
-    <span className={`grid size-10 shrink-0 place-items-center rounded-lg ${typeTone(type)}`}>
+    <span className={`grid size-10 shrink-0 place-items-center rounded-md ${typeTone(type)}`}>
       {createElement(typeIcon(type), { "aria-hidden": true, weight: "duotone", className: "size-5" })}
     </span>
   );
@@ -65,14 +65,17 @@ function Progress({
 export function AddSource({
   base,
   title,
+  initialType,
   done,
 }: {
   base: string;
   title?: string;
+  /** skips the first question when the kind was already chosen */
+  initialType?: SourceType;
   done: (source: Source) => React.ReactNode;
 }) {
-  const [step, setStep] = useState<"type" | "details">(title ? "details" : "type");
-  const [type, setType] = useState<SourceType>(title ? "raw_text" : "file");
+  const [step, setStep] = useState<"type" | "details">(title || initialType ? "details" : "type");
+  const [type, setType] = useState<SourceType>(title ? "raw_text" : (initialType ?? "file"));
   const [added, setAdded] = useState<Source | null>(null);
   const { busy, error, fields, submit } = useSubmit();
 
@@ -136,8 +139,8 @@ export function AddSource({
         ) : null}
         {step === "details" && type === "raw_text" ? (
           <>
-            <Input label="Title" icon={TextTIcon} name="name" required maxLength={300} defaultValue={title?.slice(0, 300)} error={fields.name} hint="Shown as the source of an answer." />
-            <Textarea label="Text" name="text" required maxLength={500000} error={fields.text} />
+            <Input label="Title" icon={TextTIcon} name="name" placeholder="Returns policy" required maxLength={300} defaultValue={title?.slice(0, 300)} error={fields.name} hint="Shown as the source of an answer." />
+            <Textarea label="Text" name="text" placeholder="Paste or write what the assistant should answer from." required maxLength={500000} error={fields.text} />
           </>
         ) : null}
         {step === "details" && web ? (
@@ -148,10 +151,10 @@ export function AddSource({
               icon={LinkIcon}
               type="url"
               required
-              placeholder="https://"
+              placeholder={type === "sitemap" ? "https://yourcompany.com/sitemap.xml" : "https://yourcompany.com/help"}
               error={fields.url}
             />
-            <Input label="Title (optional)" icon={TextTIcon} name="name" maxLength={300} error={fields.name} />
+            <Input label="Title (optional)" icon={TextTIcon} name="name" placeholder="Help centre" maxLength={300} error={fields.name} />
           </>
         ) : null}
         <PanelFooter>

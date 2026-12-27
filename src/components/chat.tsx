@@ -1,88 +1,156 @@
 "use client";
 
 import {
+  ArrowDownIcon,
+  ArrowRightIcon,
   ArrowSquareOutIcon,
-  ChatCircleTextIcon,
+  ArrowUpIcon,
+  BriefcaseIcon,
+  CheckIcon,
   CircleNotchIcon,
-  PaperPlaneRightIcon,
+  ClockIcon,
+  CopyIcon,
+  PhoneIcon,
   QuestionIcon,
+  QuotesIcon,
+  XIcon,
 } from "@phosphor-icons/react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { AnswerText } from "@/components/answer-text";
+import { Art } from "@/components/art";
+import { PixelAvatar } from "@/components/pixel";
 import { Notice } from "@/components/ui/feedback";
 import { ApiError, stream } from "@/lib/api";
+import { useSession } from "@/lib/session";
 import type { Citation, Message } from "@/lib/types";
 
-const safeLink = (url?: string | null) => (url && /^https?:\/\//i.test(url) ? url : null);
+const LIMIT = 2000;
+const STARTERS = [
+  [BriefcaseIcon, "What services do you offer?", "bg-signal text-night"],
+  [PhoneIcon, "How can I contact you?", "bg-sun text-night"],
+  [ClockIcon, "What are your opening hours?", "bg-cobalt text-white"],
+] as const;
 
-function Sources({ citations, id }: { citations: Citation[]; id: string }) {
+const safeLink = (url?: string | null) => (url && /^https?:\/\//i.test(url) ? url : null);
+const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
+
+/** Sources as small tiles; one opens at a time to show the passage that was used. */
+function Sources({ citations, open, onOpen }: { citations: Citation[]; open: number | null; onOpen: (n: number | null) => void }) {
+  const shown = citations.find((c) => c.index === open);
+  const link = safeLink(shown?.sourceUrl);
   return (
-    <ol className="mt-3 grid gap-2" aria-label="Sources">
-      {citations.map((c) => (
-        <li key={c.index} id={`${id}-${c.index}`} className="rounded-xl bg-tone p-3 text-sm target:bg-mark">
-          <p className="font-medium">
-            <span className="mr-2 rounded-sm bg-mark px-1.5 py-0.5 font-mono text-xs font-semibold">{c.index}</span>
-            {c.title || "Untitled source"}
-            {c.pageNumber ? <span className="font-normal text-muted">, page {c.pageNumber}</span> : null}
-          </p>
-          <p className="mt-1 line-clamp-3 text-muted">{c.snippet}</p>
-          {safeLink(c.sourceUrl) ? (
-            <a
-              href={safeLink(c.sourceUrl)!}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="mt-1 inline-flex items-center gap-1.5 text-accent hover:underline"
-            >
+    <div className="mt-4 grid gap-2">
+      <p className="flex items-center gap-2 text-sm font-semibold">
+        <QuotesIcon aria-hidden weight="fill" className="size-4 text-accent" />
+        {citations.length === 1 ? "1 source" : `${citations.length} sources`}
+      </p>
+      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        {citations.map((c) => (
+          <button
+            key={c.index}
+            type="button"
+            aria-expanded={c.index === open}
+            onClick={() => onOpen(c.index === open ? null : c.index)}
+            className={`flex min-w-0 items-start gap-2.5 rounded-md p-3 text-left transition ${
+              c.index === open ? "bg-accent-soft" : "bg-paper-deep hover:bg-accent-soft"
+            }`}
+          >
+            <span className="grid size-6 shrink-0 place-items-center rounded-[5px] bg-mark font-mono text-xs font-semibold text-ink">{c.index}</span>
+            <span className="min-w-0">
+              <span className="line-clamp-2 text-sm font-medium leading-5">{c.title || "Untitled source"}</span>
+              <span className={`block truncate text-xs ${"text-muted"}`}>
+                {safeLink(c.sourceUrl) ? host(c.sourceUrl!) : c.pageNumber ? `Page ${c.pageNumber}` : "Your content"}
+              </span>
+            </span>
+          </button>
+        ))}
+      </div>
+      {shown ? (
+        <div ref={(el) => el?.scrollIntoView({ block: "nearest" })} key={shown.index} className="rise rounded-md bg-paper-deep p-4 text-sm">
+          <div className="flex items-start justify-between gap-3">
+            <p className="font-semibold">
+              {shown.title || "Untitled source"}
+              {shown.pageNumber ? <span className="font-normal text-white/70">, page {shown.pageNumber}</span> : null}
+            </p>
+            <button type="button" onClick={() => onOpen(null)} aria-label="Close source" className="rounded-md p-1 hover:bg-surface">
+              <XIcon aria-hidden className="size-4" />
+            </button>
+          </div>
+          <p className="mt-2 leading-6 text-muted">{shown.snippet}</p>
+          {link ? (
+            <a href={link} target="_blank" rel="noreferrer noopener" className="mt-3 inline-flex items-center gap-1.5 font-medium text-accent hover:underline">
               <ArrowSquareOutIcon aria-hidden className="size-4" />
               Open the page
             </a>
           ) : null}
-        </li>
-      ))}
-    </ol>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
-/** Turns [1] in an answer into a link to that source. */
-function Answer({ message }: { message: Message }) {
-  const known = new Set(message.citations?.map((c) => c.index));
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  const Glyph = copied ? CheckIcon : CopyIcon;
   return (
-    <p className="whitespace-pre-wrap break-words leading-7">
-      {message.content.split(/(\[\d+\])/g).map((part, i) => {
-        const n = Number(/^\[(\d+)\]$/.exec(part)?.[1]);
-        return known.has(n) ? (
-          <a key={i} href={`#${message.id}-${n}`} aria-label={`Source ${n}`} className="mx-0.5 align-super text-xs">
-            <span className="rounded-sm bg-mark px-1 py-0.5 font-mono font-semibold">{n}</span>
-          </a>
-        ) : (
-          part
-        );
-      })}
-    </p>
+    <button
+      type="button"
+      onClick={async () => {
+        await navigator.clipboard.writeText(text.replace(/\s*\[[\d\s,]+\]/g, ""));
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      }}
+      className="mt-3 inline-flex items-center gap-1.5 rounded-md py-1 pr-2 text-xs font-medium text-muted hover:text-accent"
+    >
+      <Glyph aria-hidden weight="duotone" className="size-4" />
+      {copied ? "Copied" : "Copy answer"}
+    </button>
   );
 }
 
-function Bubble({ message }: { message: Message }) {
+function Bubble({ message, assistant, person, gapHref }: { message: Message; assistant: string; person: string; gapHref?: string }) {
+  const [source, setSource] = useState<number | null>(null);
   if (message.role === "user") {
     return (
-      <li className="ml-auto max-w-[85%] whitespace-pre-wrap break-words rounded-xl bg-accent px-4 py-2.5 text-white">
-        {message.content}
+      <li className="flex items-end justify-end gap-3">
+        <p className="max-w-[80%] whitespace-pre-wrap break-words rounded-lg rounded-br-md bg-accent px-4 py-3 text-white">{message.content}</p>
+        <PixelAvatar seed={person} className="size-9 max-sm:hidden" />
       </li>
     );
   }
+  const missing = message.status === "insufficient_evidence";
   return (
-    <li className="max-w-[92%] rise rounded-xl bg-surface px-4 py-3.5">
-      {message.status === "insufficient_evidence" ? (
-        <p className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-warn">
-          <QuestionIcon aria-hidden weight="duotone" className="size-4" />
-          Not covered by your content
-        </p>
-      ) : null}
-      {message.content ? <Answer message={message} /> : <p className="flex items-center gap-2 text-muted">
-          <CircleNotchIcon aria-hidden weight="bold" className="size-4 animate-spin text-accent" />
-          Looking it up
-        </p>}
-      {message.citations?.length ? <Sources citations={message.citations} id={message.id} /> : null}
+    <li className="flex items-start gap-3">
+      <PixelAvatar seed={assistant} className="size-9 max-sm:hidden" />
+      <div className={`min-w-0 max-w-[52rem] flex-1 ${missing ? "rounded-md bg-[#fdf3dc] p-4 sm:p-5" : "pt-1"}`}>
+        {missing ? (
+          <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-warn">
+            <QuestionIcon aria-hidden weight="duotone" className="size-5" />
+            Not covered by your content
+          </p>
+        ) : null}
+        {message.content ? (
+          <AnswerText text={message.content} known={new Set(message.citations?.map((c) => c.index))} onCite={setSource} />
+        ) : (
+          <div className="grid gap-2.5" role="status">
+            <p className="flex items-center gap-2 text-sm text-muted">
+              <CircleNotchIcon aria-hidden weight="bold" className="size-4 animate-spin text-accent" />
+              Reading your content
+            </p>
+            <span aria-hidden className="h-3 w-4/5 rounded bg-paper-deep" />
+            <span aria-hidden className="h-3 w-3/5 rounded bg-paper-deep" />
+          </div>
+        )}
+        {missing && gapHref ? (
+          <Link href={gapHref} className="mt-3 inline-flex items-center gap-2 rounded-md bg-surface px-4 py-2 text-sm font-medium text-ink hover:bg-paper-deep">
+            See unanswered questions
+            <ArrowRightIcon aria-hidden weight="bold" className="size-4" />
+          </Link>
+        ) : null}
+        {!missing && message.citations?.length ? <Sources citations={message.citations} open={source} onOpen={setSource} /> : null}
+        {!missing && message.status === "answered" ? <CopyButton text={message.content} /> : null}
+      </div>
     </li>
   );
 }
@@ -94,24 +162,33 @@ type Props = {
   initial?: Message[];
   readOnly?: boolean;
   onConversation?: (id: string) => void;
+  /** where an uncovered question can be followed up */
+  gapHref?: string;
 };
 
-export function Chat({ base, conversationId, initial = [], readOnly, onConversation }: Props) {
+export function Chat({ base, conversationId, initial = [], readOnly, onConversation, gapHref }: Props) {
   const [messages, setMessages] = useState<Message[]>(initial);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [away, setAway] = useState(false);
+  const { user } = useSession();
   const conversation = useRef(conversationId);
   const abort = useRef<AbortController>(null);
   const log = useRef<HTMLUListElement>(null);
+  /** follow new text only while the reader is already at the bottom */
+  const follow = useRef(true);
+  const assistant = base.split("/assistants/")[1]?.split("/")[0] ?? base;
+
+  const toBottom = () => log.current?.scrollTo({ top: log.current.scrollHeight });
 
   useEffect(() => () => abort.current?.abort(), []);
   useEffect(() => {
-    log.current?.scrollTo({ top: log.current.scrollHeight });
+    if (follow.current) toBottom();
   }, [messages]);
 
-  async function send() {
-    const message = draft.trim();
+  async function send(text = draft) {
+    const message = text.trim();
     if (!message || busy) return;
     const controller = new AbortController();
     abort.current = controller;
@@ -120,6 +197,7 @@ export function Chat({ base, conversationId, initial = [], readOnly, onConversat
     let reply: Message = { id: replyId, role: "assistant", content: "" };
     const show = () => setMessages([...before, { id: `ask-${before.length}`, role: "user", content: message }, reply]);
     let done = false;
+    follow.current = true;
     setDraft("");
     setError("");
     setBusy(true);
@@ -158,48 +236,106 @@ export function Chat({ base, conversationId, initial = [], readOnly, onConversat
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3">
-      <ul ref={log} aria-live="polite" aria-busy={busy} className="flex flex-1 flex-col gap-3 overflow-y-auto">
-        {messages.length === 0 ? (
-          <li className="m-auto max-w-sm text-center text-sm text-muted">
-            <span className="mx-auto mb-4 grid size-14 place-items-center rounded-xl bg-accent-soft text-accent">
-              <ChatCircleTextIcon aria-hidden weight="duotone" className="size-7" />
-            </span>
-            Ask something your content should answer. Then ask something it should not.
-          </li>
-        ) : (
-          messages.map((m) => <Bubble key={m.id} message={m} />)
-        )}
-      </ul>
+    <div className="flex h-full min-h-0 flex-col gap-3 pb-1">
+      <div className="relative min-h-0 flex-1">
+        <ul
+          ref={log}
+          aria-live="polite"
+          aria-busy={busy}
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+            setAway(!follow.current);
+          }}
+          className="flex h-full flex-col gap-5 overflow-y-auto pr-2"
+        >
+          {messages.length === 0 ? (
+            <li className="m-auto grid w-full max-w-2xl justify-items-center gap-4 text-center">
+              <Art animated seed={assistant} cols={6} rows={1} className="h-14 w-72 max-w-full rounded-md" />
+              <div>
+                <p className="text-2xl font-semibold">Ask it something</p>
+                <p className="mt-1 text-sm text-muted">Every answer shows which part of your content it came from.</p>
+              </div>
+              {readOnly ? null : (
+                <div className="grid w-full gap-2 sm:grid-cols-3">
+                  {STARTERS.map(([Glyph, question, tone]) => (
+                    <button
+                      key={question}
+                      type="button"
+                      onClick={() => send(question)}
+                      className="flex items-center gap-3 rounded-md bg-paper-deep p-3 text-left text-sm font-medium transition hover:bg-accent-soft sm:flex-col sm:items-start"
+                    >
+                      <span className={`grid size-9 shrink-0 place-items-center rounded-md ${tone}`}>
+                        <Glyph aria-hidden weight="duotone" className="size-5" />
+                      </span>
+                      {question}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </li>
+          ) : (
+            messages.map((m) => <Bubble key={m.id} message={m} assistant={assistant} person={user?.id ?? ""} gapHref={gapHref} />)
+          )}
+        </ul>
+        {away && messages.length ? (
+          <button
+            type="button"
+            onClick={() => {
+              follow.current = true;
+              toBottom();
+            }}
+            className="rise absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-md bg-ink px-3 py-2 text-xs font-medium text-white"
+          >
+            <ArrowDownIcon aria-hidden weight="bold" className="size-3.5" />
+            Latest
+          </button>
+        ) : null}
+      </div>
       {error ? <Notice>{error}</Notice> : null}
       {readOnly ? (
         <Notice tone="info">This is a teammate&apos;s conversation. Start a new one to ask a question.</Notice>
       ) : (
         <form
-          className="flex items-end gap-2 rounded-xl bg-field p-2 has-focus-visible:outline-2 has-focus-visible:outline-accent"
+          className="rounded-md border border-accent bg-[#dcf8bd] p-2 pl-4 text-black shadow-[0_2px_18px_-2px_rgb(8_38_29/0.22)] focus-within:border-night"
           onSubmit={(e) => {
             e.preventDefault();
             send();
           }}
         >
-          <textarea
-            aria-label="Your question"
-            placeholder="Ask a question"
-            rows={1}
-            maxLength={2000}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault();
-                send();
-              }
-            }}
-            className="field-sizing-content max-h-40 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-base outline-none sm:text-sm"
-          />
-          <Button type="submit" busy={busy} disabled={!draft.trim()} aria-label="Send">
-            <PaperPlaneRightIcon aria-hidden weight="fill" className="size-4" />
-          </Button>
+          <div className="flex items-end gap-3">
+            <textarea
+              aria-label="Your question"
+              placeholder="Ask what a visitor would ask"
+              rows={1}
+              maxLength={LIMIT}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  send();
+                }
+              }}
+              className="field-sizing-content max-h-32 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-base text-black outline-none placeholder:text-black/60"
+            />
+            <button
+              type="submit"
+              disabled={busy || !draft.trim()}
+              aria-label="Send"
+              className="grid size-11 shrink-0 place-items-center rounded-md bg-accent text-white transition enabled:hover:bg-accent-strong disabled:bg-surface disabled:text-muted"
+            >
+              {busy ? (
+                <CircleNotchIcon aria-hidden weight="bold" className="size-5 animate-spin" />
+              ) : (
+                <ArrowUpIcon aria-hidden weight="bold" className="size-5" />
+              )}
+            </button>
+          </div>
+          <p className="flex justify-between gap-3 pr-1 text-xs text-black/70">
+            <span className="max-sm:sr-only">Enter to send, Shift + Enter for a new line</span>
+            {draft.length > LIMIT - 200 ? <span className="font-mono">{LIMIT - draft.length} left</span> : null}
+          </p>
         </form>
       )}
     </div>

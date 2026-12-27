@@ -9,6 +9,8 @@ const SWAY = 3.5;
 const HALF = 2.75;
 const PERIOD = 28;
 const MIN_LENGTH = 72;
+/** a page barely taller than the screen must not get a wave from top to bottom */
+const MAX_LENGTH = 140;
 const LINGER = 900;
 /** height of the half oval that closes each end */
 const CAP = 5;
@@ -23,6 +25,24 @@ const sway = (y: number, phase: number) => MID + SWAY * Math.sin((y / PERIOD) * 
  * Not used on touch screens, which keep their own.
  */
 export function WaveScrollbar() {
+  // boxes that scroll inside the page show their own thin bar, also only while scrolling
+  useEffect(() => {
+    const timers = new Map<Element, number>();
+    const mark = (e: Event) => {
+      const box = e.target;
+      if (!(box instanceof Element)) return;
+      box.setAttribute("data-scrolling", "");
+      window.clearTimeout(timers.get(box));
+      timers.set(box, window.setTimeout(() => box.removeAttribute("data-scrolling"), LINGER));
+    };
+    // scroll does not bubble, so it is caught on the way down
+    document.addEventListener("scroll", mark, { capture: true, passive: true });
+    return () => {
+      document.removeEventListener("scroll", mark, { capture: true });
+      timers.forEach((t) => window.clearTimeout(t));
+    };
+  }, []);
+
   const track = useRef<HTMLDivElement>(null);
   const wave = useRef<SVGSVGElement>(null);
 
@@ -44,7 +64,7 @@ export function WaveScrollbar() {
 
     const draw = (time: number) => {
       const max = page.scrollHeight - window.innerHeight;
-      length = Math.max(MIN_LENGTH, (window.innerHeight / page.scrollHeight) * window.innerHeight);
+      length = Math.min(MAX_LENGTH, Math.max(MIN_LENGTH, (window.innerHeight / page.scrollHeight) * window.innerHeight));
       const top = max > 0 ? (window.scrollY / max) * (window.innerHeight - length) : 0;
       svg.setAttribute("height", String(length));
       svg.style.transform = `translateY(${top}px)`;

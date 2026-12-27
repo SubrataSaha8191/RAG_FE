@@ -11,7 +11,7 @@ import {
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Empty, LoadError, Loading, Notice } from "@/components/ui/feedback";
-import { card } from "@/components/ui/page";
+import { Card } from "@/components/ui/page";
 import { Pager } from "@/components/ui/pager";
 import { can } from "@/lib/access";
 import { api } from "@/lib/api";
@@ -52,7 +52,11 @@ export default function Unanswered() {
     `/w/${workspace.id}/a/${assistant.id}/knowledge/add?${new URLSearchParams({ gap: q.id, question: q.question })}`;
 
   return (
-    <div className="grid gap-4">
+    <Card
+      icon={QuestionIcon}
+      title="Unanswered questions"
+      description="What people asked that your content did not cover."
+      action={
       <div role="group" aria-label="Show" className="flex flex-wrap gap-1">
         {VIEWS.map(([value, label]) => (
           <Button
@@ -68,21 +72,24 @@ export default function Unanswered() {
           </Button>
         ))}
       </div>
+      }
+    >
       {error ? <LoadError error={error} onRetry={reload} /> : null}
       {action.error ? <Notice>{action.error}</Notice> : null}
       {!data ? (
         error ? null : <Loading />
       ) : !data.items.length ? (
-        <Empty icon={icon} title={emptyTitle}>
-          {emptyText}
-        </Empty>
+        <div className="*:rounded-md *:bg-surface">
+          <Empty icon={icon} title={emptyTitle}>
+            {emptyText}
+          </Empty>
+        </div>
       ) : (
-        <div className={`${card} p-2`}>
           <ul className="grid gap-1">
             {data.items.map((q) => (
-              <li key={q.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface p-4">
+              <li key={q.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-surface p-4">
                 <div className="flex min-w-0 flex-1 basis-72 items-start gap-3.5">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-sun text-night">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-md bg-sun text-night">
                     <QuestionIcon aria-hidden weight="duotone" className="size-6" />
                   </span>
                   <div className="min-w-0">
@@ -122,9 +129,8 @@ export default function Unanswered() {
               </li>
             ))}
           </ul>
-        </div>
       )}
       <Pager page={data?.pagination} onPage={setPage} />
-    </div>
+    </Card>
   );
 }

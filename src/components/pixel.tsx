@@ -28,7 +28,7 @@ export function PixelAvatar({ seed, className = "size-11" }: { seed: string; cla
     }
   }
   return (
-    <svg viewBox="0 0 7 7" shapeRendering="crispEdges" aria-hidden className={`shrink-0 rounded-lg ${className}`}>
+    <svg viewBox="0 0 7 7" shapeRendering="crispEdges" aria-hidden className={`shrink-0 rounded-md ${className}`}>
       <rect width="7" height="7" fill={bg} />
       {cells.map(([x, y]) => (
         <rect key={`${x}-${y}`} x={x + 1} y={y + 1} width="1" height="1" fill={fg} />

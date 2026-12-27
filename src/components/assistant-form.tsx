@@ -11,7 +11,15 @@ import type { Assistant, Mode, Workspace } from "@/lib/types";
 import { useSubmit } from "@/lib/use-submit";
 
 /** Two questions, one at a time: what it is called, then what it may do. */
-export function AssistantForm({ workspace, onCreated }: { workspace: Workspace; onCreated: (a: Assistant) => void }) {
+export function AssistantForm({
+  workspace,
+  onCreated,
+  onName,
+}: {
+  workspace: Workspace;
+  onCreated: (a: Assistant) => void;
+  onName?: (name: string) => void;
+}) {
   const [name, setName] = useState("");
   const [mode, setMode] = useState<Mode>("RAG_ONLY");
   const [step, setStep] = useState<"name" | "mode">("name");
@@ -36,13 +44,17 @@ export function AssistantForm({ workspace, onCreated }: { workspace: Workspace; 
           label="Assistant name"
           icon={RobotIcon}
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={(e) => {
+            setName(e.target.value);
+            onName?.(e.target.value);
+          }}
+          placeholder="Support"
           required
           pattern=".*\S.*"
           maxLength={100}
           autoFocus
           error={fields.name}
-          hint="For example, Support or Admissions help."
+          hint="Visitors see this name, for example Support or Admissions help."
         />
       ) : (
         <fieldset className="grid gap-3">

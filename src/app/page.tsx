@@ -86,7 +86,7 @@ export default function Home() {
           </Link>
           <nav aria-label="Page" className="hidden gap-1 lg:flex">
             {NAV.map(([href, label]) => (
-              <a key={href} href={href} className="rounded-lg px-3 py-2 text-sm text-muted hover:bg-tone hover:text-ink">
+              <a key={href} href={href} className="rounded-md px-3 py-2 text-sm text-muted hover:bg-tone hover:text-ink">
                 {label}
               </a>
             ))}
@@ -105,7 +105,7 @@ export default function Home() {
         <section data-hero className={`${wrap} pt-6 sm:pt-10`}>
           {/* only the text side is a card: the art has no box, so it can dissolve into the page */}
           <div className="lg:grid lg:min-h-[clamp(32rem,calc(100svh-9rem),46rem)] lg:grid-cols-[1.15fr_1fr]">
-            <div className="grid rounded-t-2xl bg-night text-white lg:rounded-l-2xl lg:rounded-tr-none">
+            <div className="grid rounded-t-lg bg-night text-white lg:rounded-l-lg lg:rounded-tr-none">
             <div data-hero-copy className="stagger self-center p-7 sm:p-14">
               <h1 className="text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-6xl">
                 Answers that show <span className="text-signal">where they came from.</span>
@@ -146,7 +146,7 @@ export default function Home() {
             <div className="mt-10">
               <ul data-rail className="grid gap-4 lg:flex lg:w-max">
                 {SOURCE_TYPES.map((s) => (
-                  <li key={s.type} className={`flex flex-col overflow-hidden rounded-2xl lg:h-[24rem] lg:w-[26rem] ${s.tone}`}>
+                  <li key={s.type} className={`flex flex-col overflow-hidden rounded-lg lg:h-[24rem] lg:w-[26rem] ${s.tone}`}>
                     <Art seed={`source-${s.type}`} cols={6} rows={2} className="h-32 w-full lg:h-40" />
                     <div className="flex flex-1 flex-col justify-between gap-6 p-7">
                       {createElement(s.icon, { "aria-hidden": true, weight: "duotone", className: "size-12" })}
@@ -164,7 +164,7 @@ export default function Home() {
         </div>
 
         <section id="proof" className={`${wrap} scroll-mt-20 py-20 sm:py-28`}>
-          <div className="rounded-2xl bg-night p-5 sm:p-12">
+          <div className="rounded-lg bg-night p-5 sm:p-12">
             <h2 className={`${h2} text-white`}>Check the answer, not just read it</h2>
             <p className="mb-10 mt-4 text-white/75">Pick a question and see what stands behind the reply.</p>
             <Demo />
@@ -178,11 +178,11 @@ export default function Home() {
               <li
                 key={title}
                 data-slide
-                className={`flex flex-col gap-5 rounded-2xl p-7 sm:flex-row sm:items-center sm:gap-10 sm:p-10 ${
+                className={`flex flex-col gap-5 rounded-lg p-7 sm:flex-row sm:items-center sm:gap-10 sm:p-10 ${
                   i % 2 ? "bg-accent-soft lg:ml-24" : "bg-tone lg:mr-24"
                 }`}
               >
-                <span className="grid size-20 shrink-0 place-items-center rounded-2xl bg-night text-signal">
+                <span className="grid size-20 shrink-0 place-items-center rounded-lg bg-night text-signal">
                   <Glyph aria-hidden weight="duotone" className="size-10" />
                 </span>
                 <div>
@@ -202,7 +202,7 @@ export default function Home() {
           <ul className="mt-12 grid gap-6">
             {ROLES.map(([Glyph, role, text], i) => (
               <li key={role} data-stack className="sticky" style={{ top: `${6 + i * 1.5}rem` }}>
-                <div className={`flex min-h-64 origin-top flex-col justify-between gap-8 rounded-2xl p-8 sm:p-12 ${ROLE_TONES[i]}`}>
+                <div className={`flex min-h-64 origin-top flex-col justify-between gap-8 rounded-lg p-8 sm:p-12 ${ROLE_TONES[i]}`}>
                   <Glyph aria-hidden weight="duotone" className="size-14" />
                   <div>
                     <h3 className="text-4xl font-semibold tracking-[-0.025em] sm:text-5xl">{role}</h3>
@@ -219,7 +219,7 @@ export default function Home() {
             What an assistant can do
           </h2>
           <div className="mt-10 grid gap-3 lg:grid-cols-[1.5fr_1fr]">
-            <div className="rounded-2xl bg-signal p-8 text-night sm:p-10">
+            <div className="rounded-lg bg-signal p-8 text-night sm:p-10">
               <ChatCircleTextIcon aria-hidden weight="duotone" className="size-12" />
               <h3 className="mt-8 text-2xl font-semibold">Answer questions</h3>
               <p className="mt-2 max-w-md">
@@ -230,7 +230,7 @@ export default function Home() {
                 Available now
               </p>
             </div>
-            <div className="rounded-2xl bg-tone p-8 sm:p-10">
+            <div className="rounded-lg bg-tone p-8 sm:p-10">
               <LightningIcon aria-hidden weight="duotone" className="size-12 text-muted" />
               <h3 className="mt-8 text-2xl font-semibold">Take actions</h3>
               <p className="mt-2 text-muted">
@@ -244,7 +244,7 @@ export default function Home() {
           <h2 className={`${h2}`}>Questions people ask</h2>
           <div className="grid content-start gap-2">
             {FAQ.map(([q, a]) => (
-              <details key={q} className="group rounded-xl bg-tone p-5 open:bg-accent-soft">
+              <details key={q} className="group rounded-md bg-tone p-5 open:bg-accent-soft">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">
                   {q}
                   <CaretDownIcon aria-hidden weight="bold" className="size-4 shrink-0 group-open:rotate-180" />
@@ -259,7 +259,7 @@ export default function Home() {
           <div data-drift className="absolute inset-0">
             <Art animated seed="ragbot-closing" cols={12} rows={4} className="size-full" />
           </div>
-          <div className="relative rounded-2xl bg-surface p-8 text-center sm:p-12">
+          <div className="relative rounded-lg bg-surface p-8 text-center sm:p-12">
             <h2 id="start" className={h2}>
               Put your content to work
             </h2>

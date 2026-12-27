@@ -1,13 +1,23 @@
 "use client";
 
-import { EnvelopeSimpleIcon, ShieldCheckIcon, UserPlusIcon, UsersThreeIcon } from "@phosphor-icons/react";
+import {
+  CrownSimpleIcon,
+  EnvelopeSimpleIcon,
+  EyeIcon,
+  PencilSimpleIcon,
+  ShieldCheckIcon,
+  UserPlusIcon,
+  UsersThreeIcon,
+} from "@phosphor-icons/react";
 import { useState } from "react";
 import { PixelAvatar } from "@/components/pixel";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm";
+import { PageBanner } from "@/components/ui/banner";
+import { Dropdown } from "@/components/ui/dropdown";
 import { LoadError, Loading, Notice } from "@/components/ui/feedback";
 import { Input, Select } from "@/components/ui/field";
-import { card, PageHeader, Panel, PanelFooter } from "@/components/ui/page";
+import { Card, PanelFooter, split } from "@/components/ui/page";
 import { can } from "@/lib/access";
 import { api } from "@/lib/api";
 import { useWorkspace } from "@/lib/scope";
@@ -23,6 +33,16 @@ const ROLES: [Role, string][] = [
   ["VIEWER", "Viewer"],
 ];
 
+/** What each role may do, as the backend enforces it. */
+const ABILITIES = [
+  [CrownSimpleIcon, "Owner", "Everything, including other owners.", "bg-night text-signal"],
+  [ShieldCheckIcon, "Admin", "Team, workspace settings, assistants and content.", "bg-cobalt text-white"],
+  [PencilSimpleIcon, "Editor", "Assistants and content.", "bg-sun text-night"],
+  [EyeIcon, "Viewer", "Reads and tests, changes nothing.", "bg-signal text-night"],
+] as const;
+
+const COLUMNS = "sm:grid-cols-[minmax(0,1fr)_11rem_8rem] sm:items-center";
+
 export default function Team() {
   const workspace = useWorkspace();
   const { user } = useSession();
@@ -37,19 +57,22 @@ export default function Team() {
   if (!can.manageWorkspace(workspace.role)) return <Notice tone="info">Only owners and admins can see the team.</Notice>;
   return (
     <>
-      <PageHeader
+      <PageBanner
+        seed={`${workspace.id}-team`}
         icon={UsersThreeIcon}
         title="Team"
-        description="Editors manage assistants and content. Viewers can read and test."
-        action={adding ? null : <Button onClick={() => setAdding(true)}>
+        description={`Who can work in ${workspace.name}.`}
+        action={adding ? null : <Button variant="secondary" onClick={() => setAdding(true)}>
             <UserPlusIcon aria-hidden weight="bold" className="size-4" />
             Add teammate
           </Button>}
       />
+      <div className={split}>
+      <div className="grid min-w-0 gap-5">
       {adding ? (
-        <Panel className="mb-4">
+        <Card icon={UserPlusIcon} title="Add a teammate" description="They need a RAGBOT account first.">
           <form
-            className="grid gap-4 sm:grid-cols-[1fr_10rem]"
+            className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_14rem]"
             onSubmit={(e) => {
               e.preventDefault();
               const body = Object.fromEntries(new FormData(e.currentTarget));
@@ -65,14 +88,8 @@ export default function Team() {
                 <Notice>{form.error}</Notice>
               </div>
             ) : null}
-            <Input label="Email" icon={EnvelopeSimpleIcon} name="email" type="email" required autoFocus hint="They need a RAGBOT account first." error={form.fields.email} />
-            <Select label="Role" icon={ShieldCheckIcon} name="role" defaultValue="EDITOR">
-              {roles.map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
+            <Input label="Email" icon={EnvelopeSimpleIcon} name="email" type="email" placeholder="teammate@company.com" required autoFocus error={form.fields.email} />
+            <Select label="Role" icon={ShieldCheckIcon} name="role" defaultValue="EDITOR" options={roles.map(([value, label]) => ({ value, label }))} />
             <PanelFooter className="justify-end sm:col-span-2">
               <Button variant="secondary" onClick={() => setAdding(false)}>
                 Cancel
@@ -82,21 +99,24 @@ export default function Team() {
               </Button>
             </PanelFooter>
           </form>
-        </Panel>
+        </Card>
       ) : null}
-      {change.error ? (
-        <div className="mb-4">
-          <Notice>{change.error}</Notice>
-        </div>
-      ) : null}
+      {change.error ? <Notice>{change.error}</Notice> : null}
       {error ? <LoadError error={error} onRetry={reload} /> : null}
       {!data && !error ? <Loading /> : null}
       {data ? (
-        <ul className={`${card} grid gap-1 p-2`}>
+        <Card icon={UsersThreeIcon} title="Members" description={`${data.pagination?.total ?? data.items.length} in this workspace`}>
+          <div>
+          <div aria-hidden className={`hidden gap-4 px-4 pb-2 text-sm text-muted sm:grid ${COLUMNS}`}>
+            <span>Member</span>
+            <span>Role</span>
+            <span className="text-right">Actions</span>
+          </div>
+        <ul className="grid gap-1">
           {data.items.map((m) => {
             const locked = m.role === "OWNER" && !owner;
             return (
-              <li key={m.userId} className="rounded-xl bg-surface grid gap-3 p-4 sm:grid-cols-[1fr_9rem_6rem] sm:items-center sm:px-5">
+              <li key={m.userId} className={`grid gap-3 rounded-md bg-surface p-4 sm:gap-4 ${COLUMNS}`}>
                 <div className="flex min-w-0 items-center gap-3">
                   <PixelAvatar seed={m.userId} className="size-11" />
                   <div className="min-w-0">
@@ -107,29 +127,24 @@ export default function Team() {
                   <p className="truncate text-sm text-muted">{m.email}</p>
                   </div>
                 </div>
-                <select
+                <Dropdown
                   aria-label={`Role of ${m.name}`}
-                  className="min-h-10 rounded-lg bg-field px-2 text-sm hover:bg-accent-soft disabled:opacity-60"
                   value={m.role}
                   disabled={locked || change.busy}
-                  onChange={(e) => {
-                    const role = e.target.value;
+                  options={(locked ? ROLES : roles).map(([value, label]) => ({ value, label }))}
+                  onChange={(role) =>
                     change.submit(async () => {
                       await api(`${path}/${m.userId}`, { method: "PATCH", body: { role } });
                       // changing your own role changes what this page may show
                       if (m.userId === user?.id) window.location.reload();
                       else reload();
-                    });
-                  }}
-                >
-                  {(locked ? ROLES : roles).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
+                    })
+                  }
+                />
                 <div className="flex justify-end">
-                  {locked || m.userId === user?.id ? null : (
+                  {locked || m.userId === user?.id ? (
+                    <span className="hidden text-sm text-muted sm:inline">{m.userId === user?.id ? "You" : "Owner only"}</span>
+                  ) : (
                     <ConfirmButton
                       label="Remove"
                       title={`Remove ${m.name}?`}
@@ -145,7 +160,26 @@ export default function Team() {
             );
           })}
         </ul>
+          </div>
+        </Card>
       ) : null}
+      </div>
+      <Card icon={ShieldCheckIcon} title="Roles">
+        <ul className="grid gap-1">
+          {ABILITIES.map(([Glyph, name, text, tone]) => (
+            <li key={name} className="flex items-start gap-3 rounded-md bg-surface p-3">
+              <span className={`grid size-10 shrink-0 place-items-center rounded-md ${tone}`}>
+                <Glyph aria-hidden weight="duotone" className="size-5" />
+              </span>
+              <span>
+                <span className="block text-sm font-semibold">{name}</span>
+                <span className="block text-sm text-muted">{text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Card>
+      </div>
     </>
   );
 }

@@ -42,4 +42,4 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ path: string[] }
   }
 }
 
-export { proxy as DELETE, proxy as GET, proxy as PATCH, proxy as POST };
+export { proxy as DELETE, proxy as GET, proxy as PATCH, proxy as POST, proxy as PUT };

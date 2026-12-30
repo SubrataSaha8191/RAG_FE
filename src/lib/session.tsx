@@ -27,6 +27,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    // the website chat is for visitors: it must not touch anyone's sign-in
+    if (window.location.pathname.startsWith("/embed/")) return;
     setSignedOutHandler(() => apply(null));
     refreshSession().then(apply, () => setStatus("unreachable"));
   }, [apply, attempt]);

@@ -37,7 +37,7 @@ export default function TestChat() {
   if (assistant.status !== "ACTIVE") return <Notice tone="info">Switch the assistant on to test it.</Notice>;
   return (
     // the whole window fills what is left of the screen
-    <div className="flex h-[calc(100dvh-17rem)] min-h-96 flex-col lg:h-[calc(100dvh-14.5rem)] overflow-hidden rounded-lg bg-surface shadow-[0_0_0_1px_rgb(8_38_29/0.12),0_12px_34px_-14px_rgb(8_38_29/0.28)] md:grid md:grid-cols-[18rem_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]">
+    <div className="flex h-[calc(100dvh-17.25rem)] min-h-96 flex-col xl:h-[calc(100dvh-14.5rem)] overflow-hidden rounded-lg bg-surface shadow-[0_0_0_1px_rgb(8_38_29/0.12),0_12px_34px_-14px_rgb(8_38_29/0.28)] md:grid md:grid-cols-[18rem_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]">
       <aside className="flex min-h-0 min-w-0 flex-col gap-3 bg-night p-3 text-white">
         <button
           type="button"

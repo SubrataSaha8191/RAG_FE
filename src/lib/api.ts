@@ -62,7 +62,7 @@ export function refreshSession(): Promise<Session | null> {
   return refreshing;
 }
 
-type Options = { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown; signal?: AbortSignal };
+type Options = { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown; signal?: AbortSignal };
 
 async function send(path: string, { method = "GET", body, signal }: Options): Promise<Response> {
   const run = () =>
@@ -98,7 +98,11 @@ export type StreamEvent = { event: string; data: Record<string, unknown> };
 
 /** POSTs a question and calls `onEvent` for each server-sent event of the answer. */
 export async function stream(path: string, body: unknown, onEvent: (e: StreamEvent) => void, signal?: AbortSignal) {
-  const res = await send(path, { method: "POST", body, signal });
+  await readEvents(await send(path, { method: "POST", body, signal }), onEvent);
+}
+
+/** Reads a server-sent event response to its end. */
+export async function readEvents(res: Response, onEvent: (e: StreamEvent) => void) {
   if (!res.body) throw new ApiError("The answer could not be read.", 502);
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "";

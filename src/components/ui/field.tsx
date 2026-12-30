@@ -86,7 +86,7 @@ export function Textarea({ label, hint, error, ...props }: Shared & React.Compon
   const id = useId();
   return (
     <Wrapper id={id} label={label} hint={hint} error={error}>
-      <textarea {...props} {...described(id, hint, error)} className={`${control} min-h-56 px-3 py-2.5 leading-6`} />
+      <textarea {...props} {...described(id, hint, error)} className={`${control} ${props.className ?? "min-h-56"} px-3 py-2.5 leading-6`} />
     </Wrapper>
   );
 }
